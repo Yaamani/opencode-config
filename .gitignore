@@ -2,4 +2,9 @@ node_modules
 # package.json
 package-lock.json
 bun.lock
+# Local environment secrets
+.env
+/service.json
+.env.*
+!.env.example
 # .gitignore
