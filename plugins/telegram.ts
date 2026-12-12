@@ -25,7 +25,7 @@ export default {
       telegram: { botToken, chatId, allowedUserIds: [chatId] },
       interactions: false,
       hideCommands: true,
-      events: { idle: true, permission: false, question: false, error: false, usage: false },
+      events: { idle: true, permission: true, question: true, error: false, usage: false },
       idleDebounceMs: 5000,
       idleCooldownMs: 0,
     }
