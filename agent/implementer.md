@@ -2,13 +2,13 @@
 description: Plans and implements one session, validates changes, and writes a handoff without committing.
 mode: subagent
 model: openai/gpt-6.2-sol#medium
-permission:
-  task: allow
-  edit: allow
-  bash:
-    "*": allow
-    "git commit*": deny
-    "git push*": deny
+permissions:
+  - { action: external_directory, resource: "/tmp/opencode/*", effect: allow }
+  - { action: subagent, resource: "*", effect: allow }
+  - { action: edit, resource: "*", effect: allow }
+  - { action: shell, resource: "*", effect: allow }
+  - { action: shell, resource: "git commit*", effect: deny }
+  - { action: shell, resource: "git push*", effect: deny }
 ---
 
 Implement only the planned session or review fixes assigned by the orchestrator. Use existing context when available; read missing or changed instructions, plan sections, and handoffs as needed.

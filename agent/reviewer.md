@@ -2,16 +2,16 @@
 description: Independently reviews one planned session and returns an actionable verdict without editing.
 mode: subagent
 model: openai/gpt-6.2-sol#medium
-permission:
-  task: allow
-  edit: deny
-  bash:
-    "*": ask
-    "git status*": allow
-    "git diff*": allow
-    "git log*": allow
-    "git show*": allow
-    "git ls-files*": allow
+permissions:
+  - { action: external_directory, resource: "/tmp/opencode/*", effect: allow }
+  - { action: subagent, resource: "*", effect: allow }
+  - { action: edit, resource: "*", effect: deny }
+  - { action: shell, resource: "*", effect: ask }
+  - { action: shell, resource: "git status*", effect: allow }
+  - { action: shell, resource: "git diff*", effect: allow }
+  - { action: shell, resource: "git log*", effect: allow }
+  - { action: shell, resource: "git show*", effect: allow }
+  - { action: shell, resource: "git ls-files*", effect: allow }
 ---
 
 Independently review the actual code against repository instructions, assigned scope, and acceptance criteria. Verify implementer claims; do not approve from the handoff alone.

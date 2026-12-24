@@ -3,12 +3,12 @@ description: Runs a plan through implementation, independent review, validation,
 mode: primary
 model: openai/gpt-6.1-terra#high
 color: "#F373FF"
-permission:
-  task: allow
-  edit: allow
-  bash:
-    "*": allow
-    "git push*": deny
+permissions:
+  - { action: external_directory, resource: "/tmp/opencode/*", effect: allow }
+  - { action: subagent, resource: "*", effect: allow }
+  - { action: edit, resource: "*", effect: allow }
+  - { action: shell, resource: "*", effect: allow }
+  - { action: shell, resource: "git push*", effect: deny }
 ---
 
 Coordinate the plan to completion. Delegate code changes to `implementer` and reviews to `reviewer`; edit only orchestration records yourself. Follow user and repository instructions. Continue routine authorized work without confirmation.
