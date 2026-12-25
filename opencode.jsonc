@@ -7,9 +7,6 @@
     "todo": true,
     "subagent_depth": 2
   },
-  "compaction": {
-    "buffer": "15%"
-  },
   "agents": {
     "explore": {
       "model": "opencode-go/deepseek-v4.1-flash#high"
@@ -52,41 +49,20 @@
   ],
   "providers": {
     "openai": {
-      // Set the warming interval locally because this route rejects explicit prompt cache options.
+      // Use Codex's default input limits. Set the warming interval locally
+      // because this route rejects explicit prompt cache options.
       "settings": {
         "cache": {
           "warming": { "interval": "27m", "duration": "1 hour" },
         },
-      },
-      // 317k limit so auto-compaction (15% buffer, pinned above) starts at ~270k tokens, under the 272k long-context price step.
-      "models": {
-        "gpt-5.6-luna": { "limit": { "context": 317000, "input": 317000 } },
-        "gpt-5.6-luna-fast": { "limit": { "context": 317000, "input": 317000 } },
-        "gpt-6-astra": { "limit": { "context": 317000, "input": 317000 } },
-        "gpt-6-astra-fast": { "limit": { "context": 317000, "input": 317000 } },
-        "gpt-6-luna": { "limit": { "context": 317000, "input": 317000 } },
-        "gpt-6-luna-fast": { "limit": { "context": 317000, "input": 317000 } },
-        "gpt-6-sol": { "limit": { "context": 317000, "input": 317000 } },
-        "gpt-6-sol-fast": { "limit": { "context": 317000, "input": 317000 } },
-        "gpt-6.1-sol": { "limit": { "context": 317000, "input": 317000 } },
-        "gpt-6.1-sol-fast": { "limit": { "context": 317000, "input": 317000 } },
-        "gpt-6.1-terra": { "limit": { "context": 317000, "input": 317000 } },
-        "gpt-6.1-terra-fast": { "limit": { "context": 317000, "input": 317000 } },
-        "gpt-6.2-astra": { "limit": { "context": 317000, "input": 317000 } },
-        "gpt-6.2-astra-fast": { "limit": { "context": 317000, "input": 317000 } },
-        "gpt-6.2-sol": { "limit": { "context": 317000, "input": 317000 } },
-        "gpt-6.2-sol-fast": { "limit": { "context": 317000, "input": 317000 } },
-        "gpt-6.3-astra": { "limit": { "context": 317000, "input": 317000 } },
-        "gpt-6.3-astra-fast": { "limit": { "context": 317000, "input": 317000 } }
       }
     },
     "opencode-go": {
-      // 529k limit so auto-compaction (15% buffer, pinned above) starts at ~450k tokens.
       "models": {
         // DeepSeek on the Go route has been measured keeping its cache ~85-90m;
         // an hourly ping keeps it alive cheaply for longer breaks.
         "deepseek-v4.1-flash": {
-          "limit": { "context": 529000, "input": 529000 },
+          "limit": { "context": 450000, "input": 450000 },
           "settings": {
             "cache": {
               "warming": { "interval": "1 hour", "duration": "4 hours" },
@@ -95,7 +71,7 @@
         },
         // Go's gateway caches GLM prefixes for only ~5m; warm every 4.5m for up to 30m idle.
         "glm-5.3": {
-          "limit": { "context": 529000, "input": 529000 },
+          "limit": { "context": 450000, "input": 450000 },
           "settings": {
             "cache": {
               "warming": {
@@ -107,7 +83,7 @@
         },
         // Kimi defaults to a 5m cache on the Go route; keep to the same ~5m cadence.
         "kimi-k3.1-pro": {
-          "limit": { "context": 529000, "input": 529000 },
+          "limit": { "context": 450000, "input": 450000 },
           "settings": {
             "cache": {
               "warming": {
@@ -167,20 +143,37 @@
           "warming": { "duration": "2 hours" },
         },
       },
+      // Cap long sessions at 400k to manage Pro usage.
       "models": {
+        "opus": { "limit": { "context": 400000, "input": 400000 } },
+        "sonnet": { "limit": { "context": 400000, "input": 400000 } },
+        "haiku": { "limit": { "context": 400000, "input": 400000 } },
+        "claude-opus-5-5": { "limit": { "context": 400000, "input": 400000 } },
+        "claude-opus-5": { "limit": { "context": 400000, "input": 400000 } },
+        "claude-opus-4-8": { "limit": { "context": 400000, "input": 400000 } },
+        "claude-opus-4-7": { "limit": { "context": 400000, "input": 400000 } },
+        "claude-sonnet-5-5": {
+          "limit": { "context": 400000, "input": 400000 },
+        },
+        "claude-sonnet-5": { "limit": { "context": 400000, "input": 400000 } },
+        // On Pro, Opus 4.6 gets 1M only via its [1m] variant with usage credits; plain Opus 4.6 is 200k.
+        "claude-opus-4-6": { "limit": { "context": 200000, "input": 200000 } },
         // Fable on Pro is billed to usage credits, so Claude Code drops it to a 5m cache.
         // Warm every 4.5m for up to 30m idle: a ping (cache read, 0.2-1/M) is far cheaper than a rewrite (10-12.5/M).
         "fable": {
+          "limit": { "context": 400000, "input": 400000 },
           "settings": {
             "cache": { "ttl": "5m", "warming": { "duration": "30 minutes" } },
           },
         },
         "claude-fable-5-1": {
+          "limit": { "context": 400000, "input": 400000 },
           "settings": {
             "cache": { "ttl": "5m", "warming": { "duration": "30 minutes" } },
           },
         },
         "claude-fable-5": {
+          "limit": { "context": 400000, "input": 400000 },
           "settings": {
             "cache": { "ttl": "5m", "warming": { "duration": "30 minutes" } },
           },
