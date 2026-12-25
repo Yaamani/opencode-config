@@ -5,6 +5,9 @@
     "todo": true,
     "subagent_depth": 2
   },
+  "compaction": {
+    "buffer": "15%"
+  },
   "agents": {
     "explore": {
       "model": "opencode-go/deepseek-v4.1-flash#high"
@@ -47,6 +50,7 @@
   ],
   "providers": {
     "openai": {
+      // 317k limit so auto-compaction (15% buffer, pinned above) starts at ~270k tokens, under the 272k long-context price step.
       "models": {
         "gpt-5.6-luna": { "limit": { "context": 317000, "input": 317000 } },
         "gpt-5.6-luna-fast": { "limit": { "context": 317000, "input": 317000 } },
@@ -69,6 +73,7 @@
       }
     },
     "opencode-go": {
+      // 529k limit so auto-compaction (15% buffer, pinned above) starts at ~450k tokens.
       "models": {
         "deepseek-v4.1-flash": { "limit": { "context": 529000, "input": 529000 } },
         "glm-5.3": { "limit": { "context": 529000, "input": 529000 } },
