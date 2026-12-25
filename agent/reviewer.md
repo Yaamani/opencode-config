@@ -1,8 +1,8 @@
 ---
 description: Independently reviews one planned session and returns an actionable, rated verdict without editing.
 mode: subagent
-# model: openai/gpt-6.3-astra#low
-model: opencode-go/kimi-k3.1-pro#high
+model: openai/gpt-6.3-astra#medium
+# model: opencode-go/kimi-k3.1-pro#high
 permissions:
   - { action: external_directory, resource: "/tmp/opencode/*", effect: allow }
   - { action: subagent, resource: "*", effect: allow }

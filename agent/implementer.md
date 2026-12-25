@@ -1,8 +1,7 @@
 ---
 description: Plans and implements one session, validates changes, and writes a handoff without committing.
 mode: subagent
-# model: opencode-go/glm-5.3#high
-model: openai/gpt-6.1-sol#medium
+model: openai/gpt-6.1-sol#high
 permissions:
   - { action: external_directory, resource: "/tmp/opencode/*", effect: allow }
   - { action: subagent, resource: "*", effect: allow }
