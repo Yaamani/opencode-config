@@ -1,6 +1,8 @@
 {
   "$schema": "https://opencode.ai/config.json",
   "model": "openai/gpt-6.1-sol",
+  // Only warm providers and models that opt in below.
+  "warming": false,
   "experimental": {
     "todo": true,
     "subagent_depth": 2
@@ -50,6 +52,12 @@
   ],
   "providers": {
     "openai": {
+      // Set the warming interval locally because this route rejects explicit prompt cache options.
+      "settings": {
+        "cache": {
+          "warming": { "interval": "27m", "duration": "1 hour" },
+        },
+      },
       // 317k limit so auto-compaction (15% buffer, pinned above) starts at ~270k tokens, under the 272k long-context price step.
       "models": {
         "gpt-5.6-luna": { "limit": { "context": 317000, "input": 317000 } },
@@ -75,31 +83,110 @@
     "opencode-go": {
       // 529k limit so auto-compaction (15% buffer, pinned above) starts at ~450k tokens.
       "models": {
-        "deepseek-v4.1-flash": { "limit": { "context": 529000, "input": 529000 } },
-        "glm-5.3": { "limit": { "context": 529000, "input": 529000 } },
-        "kimi-k3.1-pro": { "limit": { "context": 529000, "input": 529000 } }
+        // DeepSeek on the Go route has been measured keeping its cache ~85-90m;
+        // an hourly ping keeps it alive cheaply for longer breaks.
+        "deepseek-v4.1-flash": {
+          "limit": { "context": 529000, "input": 529000 },
+          "settings": {
+            "cache": {
+              "warming": { "interval": "1 hour", "duration": "4 hours" },
+            },
+          },
+        },
+        // Go's gateway caches GLM prefixes for only ~5m; warm every 4.5m for up to 30m idle.
+        "glm-5.3": {
+          "limit": { "context": 529000, "input": 529000 },
+          "settings": {
+            "cache": {
+              "warming": {
+                "interval": "4.5 minutes",
+                "duration": "30 minutes",
+              },
+            },
+          },
+        },
+        // Kimi defaults to a 5m cache on the Go route; keep to the same ~5m cadence.
+        "kimi-k3.1-pro": {
+          "limit": { "context": 529000, "input": 529000 },
+          "settings": {
+            "cache": {
+              "warming": {
+                "interval": "4.5 minutes",
+                "duration": "30 minutes",
+              },
+            },
+          },
+        },
       }
     },
     "openrouter": {
+      // These are pinned to third-party hosts with short (roughly 5m) prompt caches,
+      // unlike DeepSeek's own API. Warm before expiry with a 30m idle window.
       "models": {
         "z-ai/glm-5.2": {
           "body": {
             "provider": {
               "only":  ["decart", "streamlake", "novita", "baidu", "deepinfra", "coreweave", "alibaba", "siliconflow", "gmicloud"],
               "allow_fallbacks": false
+            },
+          },
+          "settings": {
+            "cache": {
+              "warming": {
+                "interval": "4.5 minutes",
+                "duration": "30 minutes",
+              },
             }
           }
         },
         "deepseek/deepseek-v4-pro": {
           "body": {
             "provider": {
-              "only":  ["baidu", "streamlake", "novita", "gmicloud", "deepinfra"],
+              "only": ["baidu", "streamlake", "novita", "gmicloud", "deepinfra"],
               "allow_fallbacks": false
             }
-          }
-        }
-      }
-    }
+          },
+          "settings": {
+            "cache": {
+              "warming": {
+                "interval": "4.5 minutes",
+                "duration": "30 minutes",
+              },
+            },
+          },
+        },
+      },
+    },
+    "claude-agent": {
+      // Claude Pro subscription: Claude Code caches the main conversation for 1h by default.
+      // Warm at 90% (54m) for up to 2h idle. If you switch to an API key/usage credits,
+      // Claude Code drops to a 5m cache: use "ttl": "5m" and a 30m duration instead.
+      "settings": {
+        "cache": {
+          "ttl": "1h",
+          "warming": { "duration": "2 hours" },
+        },
+      },
+      "models": {
+        // Fable on Pro is billed to usage credits, so Claude Code drops it to a 5m cache.
+        // Warm every 4.5m for up to 30m idle: a ping (cache read, 0.2-1/M) is far cheaper than a rewrite (10-12.5/M).
+        "fable": {
+          "settings": {
+            "cache": { "ttl": "5m", "warming": { "duration": "30 minutes" } },
+          },
+        },
+        "claude-fable-5-1": {
+          "settings": {
+            "cache": { "ttl": "5m", "warming": { "duration": "30 minutes" } },
+          },
+        },
+        "claude-fable-5": {
+          "settings": {
+            "cache": { "ttl": "5m", "warming": { "duration": "30 minutes" } },
+          },
+        },
+      },
+    },
   },
   "mcp": {
     "servers": {
