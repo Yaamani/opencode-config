@@ -112,7 +112,6 @@
       "playwright": {
         "type": "local",
         "command": ["npx", "@playwright/mcp@latest"],
-        "disabled": true
       },
       "redmine": {
         "type": "local",
